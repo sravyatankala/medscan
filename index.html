@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedScan - Prescription Reader</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f0fdfa;color:#0f172a}
+.top{background:#0d9488;color:#fff;padding:22px 16px 28px;border-radius:0 0 24px 24px;text-align:center}
+.top h1{margin:0;font-size:26px}.top p{opacity:.9;font-size:13px;margin:6px 0 0}
+.wrap{max-width:520px;margin:-10px auto 20px;padding:0 14px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.08);margin-bottom:14px}
+.upload{border:2px dashed #99f6e4;border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:#f0fdfa}
+.upload img{max-width:100%;border-radius:12px;margin-top:10px;display:none}
+input,select{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:10px;font-size:15px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#0d9488;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.btn2{background:#0f172a;margin-top:8px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f1f5f9}
+.item b{font-size:15px}.item small{color:#64748b}
+.tag{background:#ccfbf1;color:#0f766e;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.del{border:0;background:#fee2e2;color:#dc2626;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px}
+.info{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px;font-size:13px;line-height:1.5}
+</style></head>
+<body>
+<div class="top"><h1>💊 MedScan</h1><p>Prescription Photo → Medicine List</p></div>
+<div class="wrap">
+<div class="card">
+<div class="upload" onclick="document.getElementById('file').click()">📸 <b>Prescription Photo Upload Chey</b><br><small>Click chesi photo select chey</small><img id="preview"><input type="file" id="file" accept="image/*" hidden onchange="showImg(event)"></div>
+<button class="btn" onclick="scan()" style="margin-top:12px">🔍 Scan Prescription</button>
+<p id="status" style="text-align:center;font-size:13px;color:#0d9488"></p>
+</div>
+
+<div class="card"><h3 style="margin:0 0 10px">➕ Medicine Add Chey</h3>
+<input id="mname" placeholder="Medicine peru - ex: Paracetamol">
+<select id="mtime"><option>Morning - Udayam</option><option>Afternoon - Madhyanam</option><option>Night - Rathri</option><option>Morning + Night</option></select>
+<input id="mdays" placeholder="Enni rojulu? ex: 5 days">
+<button class="btn btn2" onclick="addMed()">+ Add Medicine</button>
+</div>
+
+<div class="card"><h3 style="margin:0 0 6px">💊 Nee Medicines <span id="count"></span></h3><div id="list"><p style="color:#94a3b8;text-align:center">Inka levu. Photo scan chey leda manual ga add chey.</p></div></div>
+
+<div class="info">⚠️ <b>Disclaimer:</b> Idhi demo app. Nijam prescription kosam doctor ni adugu. Medicine lu doctor cheppinattu matrame vadu.</div>
+</div>
+<script>
+let data=JSON.parse(localStorage.getItem('medscan')||'[]');
+function showImg(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let im=document.getElementById('preview');im.src=r.result;im.style.display='block'};r.readAsDataURL(f)}
+function scan(){document.getElementById('status').innerText='Scanning... 2 sec wait chey...';setTimeout(()=>{let demo=[{n:'Paracetamol 650mg',t:'Morning + Night',d:'5 days'},{n:'Azithromycin 500mg',t:'Afternoon - Madhyanam',d:'3 days'},{n:'Vitamin C + Zinc',t:'Morning - Udayam',d:'7 days'}];demo.forEach(m=>{if(!data.find(x=>x.n==m.n))data.push(m)});save();document.getElementById('status').innerText='✅ 3 Medicines dorikayi!';},1500)}
+function addMed(){let n=document.getElementById('mname').value.trim();if(!n)return alert('Medicine peru rayi');data.push({n:n,t:document.getElementById('mtime').value,d:document.getElementById('mdays').value||'As prescribed'});document.getElementById('mname').value='';document.getElementById('mdays').value='';save()}
+function del(i){data.splice(i,1);save()}
+function save(){localStorage.setItem('medscan',JSON.stringify(data));render()}
+function render(){document.getElementById('count').innerText='('+data.length+')';document.getElementById('list').innerHTML=data.length?data.map((x,i)=>`<div class="item"><div><b>${x.n}</b><br><small>${x.t} • ${x.d}</small></div><div style="display:flex;gap:8px;align-items:center"><span class="tag">⏰ Reminder ON</span><button class="del" onclick="del(${i})">×</button></div></div>`).join(''):'<p style="color:#94a3b8;text-align:center">Inka levu.</p>'}
+render();
+</script></body></html>
